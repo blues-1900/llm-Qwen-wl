@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.venv/
+env/
+.env/
+
+# Build outputs
+frontend/dist/
+admin/dist/
+*.egg-info/
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+nul
+
+# Deploy staging & archives
+llm-qa/
+llm-qa-deploy.tar.gz
+llm-qa-update.tar.gz
+deploy.tar.gz
+
+# Environment
+.env
+.env.local
+.env.production

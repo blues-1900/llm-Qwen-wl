@@ -1,0 +1,44 @@
+# ============================================================
+# LLM 问答系统 - systemd 服务
+# 安装后使用：
+#   systemctl start llm-qa      启动
+#   systemctl stop llm-qa       停止
+#   systemctl restart llm-qa    重启
+#   systemctl status llm-qa     查看状态
+#   journalctl -u llm-qa -f     查看日志
+# ============================================================
+
+[Unit]
+Description=LLM Q&A System (FastAPI + Uvicorn)
+After=network.target mysql.service
+Wants=mysql.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/llm-qa/backend
+
+# 从 .env 文件加载环境变量
+EnvironmentFile=/opt/llm-qa/.env
+
+# 启动命令
+# --host 127.0.0.1: 仅监听本地（由 Nginx 反向代理）
+# --port 8000:       默认端口
+# --workers 1:       SSE 流式输出需要单 worker（多 worker 会导致会话不匹配）
+ExecStart=python3 -m uvicorn main:app --host 127.0.0.1 --port 8000 --workers 1
+
+# 自动重启
+Restart=always
+RestartSec=5
+
+# 日志
+StandardOutput=journal
+StandardError=journal
+
+# 安全加固（可选）
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
