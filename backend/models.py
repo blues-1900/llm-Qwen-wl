@@ -11,7 +11,8 @@ class User(Base):
     username = Column(String(50), unique=True, nullable=False)
     password_hash = Column(String(255), nullable=False)
     role = Column(String(20), nullable=False, default="user", comment="角色: admin/user")
-    token_quota = Column(BigInteger, nullable=False, default=-1, comment="Token配额，-1=不限")
+    token_quota = Column(BigInteger, nullable=False, default=100000, comment="Token总额度，-1=不限")
+    remaining_tokens = Column(BigInteger, nullable=False, default=100000, comment="剩余Token数，-1=不限")
     created_at = Column(DateTime, server_default=func.now())
 
     sessions = relationship("ChatSession", back_populates="user", cascade="all, delete-orphan")

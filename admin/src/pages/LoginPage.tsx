@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { useAdminAuth } from '@/context/AuthContext'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Shield, LogIn } from 'lucide-react'
+import { LogIn } from 'lucide-react'
 
 export default function LoginPage() {
   const [username, setUsername] = useState('')
@@ -25,8 +25,8 @@ export default function LoginPage() {
       <div className="relative w-full max-w-sm animate-fade-in">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-sm mb-4 ring-1 ring-white/10">
-            <Shield className="w-7 h-7 text-white" />
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-sm mb-4 ring-1 ring-white/10 overflow-hidden">
+            <img src="/admin/logo.png" alt="LLM 问答系统" className="w-full h-full object-cover" />
           </div>
           <h1 className="text-xl font-bold text-white tracking-tight">管理后台</h1>
           <p className="text-white/50 text-sm mt-1">LLM 问答系统</p>

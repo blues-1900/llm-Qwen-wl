@@ -1,6 +1,9 @@
 export interface User {
   id: number
   username: string
+  role?: string
+  token_quota?: number
+  remaining_tokens?: number
   created_at: string
 }
 
@@ -47,6 +50,24 @@ export interface TokenResponse {
   access_token: string
   token_type: string
   user: User
+}
+
+export interface TokenLog {
+  id: number
+  session_id: string
+  model: string
+  prompt_tokens: number
+  completion_tokens: number
+  status: string
+  request_time: string
+}
+
+export interface TokenLogPage {
+  total: number
+  page: number
+  page_size: number
+  total_pages: number
+  items: TokenLog[]
 }
 
 export interface ApiError {

@@ -25,7 +25,7 @@ def register(req: UserRegister, db: Session = Depends(get_db)):
     token = create_access_token(user.id)
     return TokenResponse(
         access_token=token,
-        user=UserInfo(id=user.id, username=user.username, created_at=user.created_at),
+        user=UserInfo(id=user.id, username=user.username, role=user.role, token_quota=user.token_quota, remaining_tokens=user.remaining_tokens, created_at=user.created_at),
     )
 
 
@@ -38,5 +38,5 @@ def login(req: UserLogin, db: Session = Depends(get_db)):
     token = create_access_token(user.id)
     return TokenResponse(
         access_token=token,
-        user=UserInfo(id=user.id, username=user.username, created_at=user.created_at),
+        user=UserInfo(id=user.id, username=user.username, role=user.role, token_quota=user.token_quota, remaining_tokens=user.remaining_tokens, created_at=user.created_at),
     )

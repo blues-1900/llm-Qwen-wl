@@ -1,9 +1,10 @@
 import React from 'react'
 import { useChat } from '@/context/ChatContext'
 import { useAuth } from '@/context/AuthContext'
-import { formatDate } from '@/lib/utils'
-import { Plus, MessageSquare, LogOut, X, PanelLeftClose, PanelLeft } from 'lucide-react'
+import { formatDate, formatNumber } from '@/lib/utils'
+import { Plus, MessageSquare, LogOut, X, PanelLeftClose, PanelLeft, FileText } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import TokenRecordsModal from '@/components/TokenRecordsModal'
 
 interface Props {
   onClose?: () => void
@@ -13,6 +14,7 @@ export default function Sidebar({ onClose }: Props) {
   const { sessions, currentSessionId, selectSession, newSession, loadSessions } = useChat()
   const { user, logout } = useAuth()
   const [collapsed, setCollapsed] = React.useState(false)
+  const [showRecords, setShowRecords] = React.useState(false)
 
   React.useEffect(() => {
     loadSessions()
@@ -136,6 +138,29 @@ export default function Sidebar({ onClose }: Props) {
           {!collapsed && (
             <div className="min-w-0 flex-1">
               <p className="text-xs font-medium truncate">{user?.username}</p>
+              {user?.remaining_tokens != null && user.remaining_tokens !== -1 && (
+                <div className="mt-1.5">
+                  <div className="flex items-center justify-between text-[10px] text-sidebar-foreground/50 mb-0.5">
+                    <span>剩余 Token</span>
+                    <span className="tabular-nums">{formatNumber(user.remaining_tokens)}</span>
+                  </div>
+                  <div className="w-full h-1 bg-sidebar-hover rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-primary rounded-full transition-all duration-500"
+                      style={{
+                        width: `${Math.min(100, Math.max(0, (user.remaining_tokens / (user.token_quota || 100000)) * 100))}%`,
+                      }}
+                    />
+                  </div>
+                  <button
+                    onClick={() => setShowRecords(true)}
+                    className="mt-1.5 w-full text-[10px] text-sidebar-foreground/40 hover:text-primary flex items-center justify-center gap-1 transition-colors"
+                  >
+                    <FileText className="w-3 h-3" />
+                    消费记录
+                  </button>
+                </div>
+              )}
             </div>
           )}
           <Button
@@ -149,6 +174,8 @@ export default function Sidebar({ onClose }: Props) {
           </Button>
         </div>
       </div>
+
+      <TokenRecordsModal open={showRecords} onClose={() => setShowRecords(false)} />
     </aside>
   )
 }

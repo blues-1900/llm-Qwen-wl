@@ -13,8 +13,23 @@ from config import (
     OSS_BASE_URL,
 )
 
-_auth = oss2.Auth(OSS_ACCESS_KEY_ID, OSS_ACCESS_KEY_SECRET)
-_bucket = oss2.Bucket(_auth, OSS_ENDPOINT, OSS_BUCKET_NAME)
+_bucket = None
+
+
+def _get_bucket():
+    """延迟初始化 OSS bucket，避免未配置 OSS 时导入失败。"""
+    global _bucket
+    if _bucket is None:
+        if not all([OSS_ACCESS_KEY_ID, OSS_ACCESS_KEY_SECRET, OSS_BUCKET_NAME]):
+            raise RuntimeError("OSS 未配置，请在 .env 中设置 OSS 相关环境变量")
+        _auth = oss2.Auth(OSS_ACCESS_KEY_ID, OSS_ACCESS_KEY_SECRET)
+        _bucket = oss2.Bucket(_auth, OSS_ENDPOINT, OSS_BUCKET_NAME)
+    return _bucket
+
+
+def is_oss_available() -> bool:
+    """检查 OSS 是否已配置。"""
+    return bool(OSS_ACCESS_KEY_ID and OSS_ACCESS_KEY_SECRET and OSS_BUCKET_NAME)
 
 # 允许上传的文件类型
 ALLOWED_EXTENSIONS = {
@@ -44,7 +59,7 @@ def upload_to_oss(file_data: bytes, original_name: str) -> dict:
     object_name = f"uploads/{date_prefix}/{uuid.uuid4().hex}{'.' + ext if ext else ''}"
 
     # 上传到 OSS
-    _bucket.put_object(object_name, file_data)
+    _get_bucket().put_object(object_name, file_data)
 
     # 拼接公开访问 URL
     oss_url = f"{OSS_BASE_URL}/{object_name}"
@@ -57,7 +72,7 @@ def upload_to_oss(file_data: bytes, original_name: str) -> dict:
 
 def delete_from_oss(object_name: str):
     """从 OSS 删除文件。"""
-    _bucket.delete_object(object_name)
+    _get_bucket().delete_object(object_name)
 
 
 def validate_file(filename: str, file_size: int) -> Optional[str]:

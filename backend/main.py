@@ -46,6 +46,33 @@ def favicon():
     return FileResponse(os.path.join(os.path.dirname(FRONTEND_DIST), "public", "favicon.svg"))
 
 
+@app.get("/logo.png", include_in_schema=False)
+def logo():
+    logo_path = os.path.join(FRONTEND_DIST, "logo.png")
+    if os.path.isfile(logo_path):
+        return FileResponse(logo_path, media_type="image/png")
+    # Fallback to public directory
+    public_logo = os.path.join(os.path.dirname(FRONTEND_DIST), "public", "logo.png")
+    if os.path.isfile(public_logo):
+        return FileResponse(public_logo, media_type="image/png")
+    return FileResponse(os.path.join(FRONTEND_DIST, "favicon.svg"))
+
+
+@app.get("/admin/logo.png", include_in_schema=False)
+def admin_logo():
+    logo_path = os.path.join(ADMIN_DIST, "logo.png")
+    if os.path.isfile(logo_path):
+        return FileResponse(logo_path, media_type="image/png")
+    public_logo = os.path.join(os.path.dirname(ADMIN_DIST), "public", "logo.png")
+    if os.path.isfile(public_logo):
+        return FileResponse(public_logo, media_type="image/png")
+    # Fallback to frontend logo
+    frontend_logo = os.path.join(FRONTEND_DIST, "logo.png")
+    if os.path.isfile(frontend_logo):
+        return FileResponse(frontend_logo, media_type="image/png")
+    return {"message": "Logo not found"}
+
+
 # Admin SPA — 必须注册在 catch-all 之前
 @app.get("/admin", include_in_schema=False)
 @app.get("/admin/{full_path:path}", include_in_schema=False)

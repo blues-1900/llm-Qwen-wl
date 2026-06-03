@@ -32,7 +32,7 @@ export default function Layout() {
       <aside className="hidden md:flex w-[240px] flex-col bg-sidebar text-sidebar-foreground">
         <div className="px-5 py-4 border-b border-sidebar-border">
           <h1 className="text-sm font-semibold tracking-wide flex items-center gap-2">
-            <ShieldIcon className="w-4 h-4 text-primary-foreground/60" />
+            <img src="/admin/logo.png" alt="Logo" className="w-5 h-5 rounded" />
             管理后台
           </h1>
         </div>
@@ -126,14 +126,5 @@ export default function Layout() {
         </div>
       </div>
     </div>
-  )
-}
-
-// Simple inline shield icon to avoid extra imports
-function ShieldIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-    </svg>
   )
 }

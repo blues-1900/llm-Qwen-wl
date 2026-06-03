@@ -15,18 +15,18 @@ Wants=mysql.service
 
 [Service]
 Type=simple
-User=www-data
-Group=www-data
-WorkingDirectory=/opt/llm-qa/backend
+User=www
+Group=www
+WorkingDirectory=/www/wwwroot/llm-qa/backend
 
 # 从 .env 文件加载环境变量
-EnvironmentFile=/opt/llm-qa/.env
+EnvironmentFile=/www/wwwroot/llm-qa/.env
 
 # 启动命令
-# --host 127.0.0.1: 仅监听本地（由 Nginx 反向代理）
+# --host 0.0.0.0: 监听所有地址（可直接通过 IP:8000 访问）
 # --port 8000:       默认端口
 # --workers 1:       SSE 流式输出需要单 worker（多 worker 会导致会话不匹配）
-ExecStart=python3 -m uvicorn main:app --host 127.0.0.1 --port 8000 --workers 1
+ExecStart=/www/server/pyporject_evn/versions/3.12.12/bin/python3.12 -m uvicorn main:app --host 0.0.0.0 --port 8000 --workers 1
 
 # 自动重启
 Restart=always

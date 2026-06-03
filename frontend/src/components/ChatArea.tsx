@@ -57,14 +57,17 @@ export default function ChatArea({ onMenuClick }: Props) {
 
             {/* Typing indicator - only shown before first assistant token arrives */}
             {isSending && records.length > 0 && records[records.length - 1]?.role === 1 && (
-              <div className="flex gap-3 md:gap-4 px-3 md:px-4 py-4 md:py-6 bg-muted/30 animate-fade-in">
-                <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-sm">
-                  <Loader2 className="w-3.5 h-3.5 md:w-4 md:h-4 text-white animate-spin" />
+              <div className="flex gap-3 md:gap-4 px-3 md:px-4 py-4 md:py-6 animate-fade-in">
+                <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-sm shadow-indigo-500/20 overflow-hidden">
+                  <img src="/logo.png" alt="AI" className="w-full h-full object-cover" />
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <div className="typing-dot w-2 h-2 rounded-full bg-muted-foreground/40" />
-                  <div className="typing-dot w-2 h-2 rounded-full bg-muted-foreground/40" />
-                  <div className="typing-dot w-2 h-2 rounded-full bg-muted-foreground/40" />
+                <div className="px-4 py-3 rounded-2xl rounded-tl-md bg-assistant-bubble border border-border/30 shadow-sm">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs font-medium text-muted-foreground mr-1">思考中</span>
+                    <div className="typing-dot w-1.5 h-1.5 rounded-full bg-muted-foreground/40" />
+                    <div className="typing-dot w-1.5 h-1.5 rounded-full bg-muted-foreground/40" />
+                    <div className="typing-dot w-1.5 h-1.5 rounded-full bg-muted-foreground/40" />
+                  </div>
                 </div>
               </div>
             )}

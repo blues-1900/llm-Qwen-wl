@@ -1,4 +1,4 @@
-import { TokenResponse, ChatResponse, Session, SessionDetail } from '@/types'
+import { TokenResponse, ChatResponse, Session, SessionDetail, TokenLogPage } from '@/types'
 
 const BASE = '/api'
 
@@ -84,4 +84,8 @@ export const api = {
 
   getSession: (sessionId: string) =>
     request<SessionDetail>(`/chat/sessions/${sessionId}`),
+
+  // Token logs
+  getTokenLogs: (page: number = 1, pageSize: number = 20) =>
+    request<TokenLogPage>(`/chat/token-logs?page=${page}&page_size=${pageSize}`),
 }

@@ -75,7 +75,7 @@ def list_users(
         "page": page,
         "page_size": page_size,
         "items": [
-            UserInfo(id=u.id, username=u.username, role=u.role, token_quota=u.token_quota, created_at=u.created_at)
+            UserInfo(id=u.id, username=u.username, role=u.role, token_quota=u.token_quota, remaining_tokens=u.remaining_tokens, created_at=u.created_at)
             for u in users
         ],
     }
@@ -91,7 +91,7 @@ def create_user(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="用户名已存在")
     if req.role not in ("user", "admin"):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="角色无效")
-    user = User(username=req.username, password_hash=hash_password(req.password), role=req.role, token_quota=req.token_quota)
+    user = User(username=req.username, password_hash=hash_password(req.password), role=req.role, token_quota=req.token_quota, remaining_tokens=req.token_quota)
     db.add(user)
     db.commit()
     db.refresh(user)
@@ -120,7 +120,17 @@ def update_user(
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="角色无效")
         user.role = req.role
     if req.token_quota is not None:
-        user.token_quota = req.token_quota
+        if req.token_quota == -1:
+            user.token_quota = -1
+            user.remaining_tokens = -1
+        else:
+            old_quota = user.token_quota if user.token_quota != -1 else 0
+            delta = req.token_quota - old_quota
+            user.token_quota = req.token_quota
+            if user.remaining_tokens == -1:
+                user.remaining_tokens = req.token_quota
+            else:
+                user.remaining_tokens = max(0, user.remaining_tokens + delta)
     db.commit()
     db.refresh(user)
     return UserInfo(id=user.id, username=user.username, role=user.role, token_quota=user.token_quota, created_at=user.created_at)

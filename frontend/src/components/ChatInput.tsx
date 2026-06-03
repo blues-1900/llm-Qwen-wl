@@ -4,7 +4,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { ArrowUp, Loader2, Paperclip, X, FileText } from 'lucide-react'
 import { UploadedFile } from '@/types'
 
-const MAX_FILES = 5
+const MAX_FILES = 1
 
 interface Props {
   onSend: (text: string, files: UploadedFile[]) => void
@@ -168,7 +168,7 @@ export default function ChatInput({ onSend, isSending, disabled }: Props) {
           </Button>
         </div>
         <p className="text-[10px] text-muted-foreground/50 text-center mt-1.5 md:mt-2">
-          LLM 问答系统 · 内容由 AI 生成，仅供参考 · 支持上传 {MAX_FILES} 个文件
+          动作分析问答系统 · 内容由 AI 生成，仅供参考 · 单次支持上传 {MAX_FILES} 个文件
         </p>
       </div>
     </div>

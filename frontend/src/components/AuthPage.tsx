@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { useAuth } from '@/context/AuthContext'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { MessageCircle, Sparkles, UserPlus, LogIn } from 'lucide-react'
+import { MessageCircle, UserPlus, LogIn } from 'lucide-react'
 
 type Mode = 'login' | 'register'
 
@@ -41,11 +41,11 @@ export default function AuthPage() {
       <div className="relative w-full max-w-md animate-scale-in px-2 sm:px-0">
         {/* Logo & Title */}
         <div className="text-center mb-6 md:mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-white/15 backdrop-blur-sm mb-3 md:mb-4 ring-1 ring-white/10">
-            <Sparkles className="w-7 h-7 md:w-8 md:h-8 text-white" />
+          <div className="inline-flex items-center justify-center w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-white/15 backdrop-blur-sm mb-3 md:mb-4 ring-1 ring-white/10 overflow-hidden">
+            <img src="/logo.png" alt="LLM 问答系统" className="w-full h-full object-cover" />
           </div>
           <h1 className="text-xl md:text-2xl font-bold text-white tracking-tight">LLM 问答系统</h1>
-          <p className="text-white/60 text-sm mt-1.5">基于通义千问大模型</p>
+          <p className="text-white/60 text-sm mt-1.5">基于开源大模型</p>
         </div>
 
         {/* Card */}

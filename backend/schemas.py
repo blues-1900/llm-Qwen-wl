@@ -18,7 +18,8 @@ class UserInfo(BaseModel):
     id: int
     username: str
     role: str = "user"
-    token_quota: int = -1
+    token_quota: int = 100000
+    remaining_tokens: int = 100000
     created_at: datetime
 
     class Config:
@@ -100,7 +101,7 @@ class AdminUserCreate(BaseModel):
     username: str
     password: str
     role: str = "user"
-    token_quota: int = -1
+    token_quota: int = 100000
 
 
 class AdminUserUpdate(BaseModel):
@@ -172,3 +173,22 @@ class StatsInfo(BaseModel):
     total_api_calls: int
     success_calls: int
     error_calls: int
+
+
+class TokenLogInfo(BaseModel):
+    model_config = {"protected_namespaces": (), "from_attributes": True}
+    id: int
+    session_id: str
+    model: str = ""
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+    status: str = "success"
+    request_time: datetime
+
+
+class TokenLogPage(BaseModel):
+    total: int
+    page: int
+    page_size: int
+    total_pages: int
+    items: list

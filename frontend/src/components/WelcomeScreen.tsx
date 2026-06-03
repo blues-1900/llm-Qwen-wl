@@ -1,5 +1,5 @@
 import React from 'react'
-import { Sparkles, ArrowRight } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 
 interface Props {
   onSuggestion: (text: string) => void
@@ -14,12 +14,12 @@ export default function WelcomeScreen({ onSuggestion }: Props) {
   return (
     <div className="flex-1 flex flex-col items-center justify-center px-4 py-12">
       {/* Logo */}
-      <div className="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center mb-4 md:mb-6 shadow-glow">
-        <Sparkles className="w-8 h-8 md:w-10 md:h-10 text-white" />
+      <div className="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center mb-4 md:mb-6 shadow-glow overflow-hidden">
+        <img src="/logo.png" alt="LLM 问答系统" className="w-full h-full object-cover" />
       </div>
 
       <h2 className="text-xl md:text-2xl font-bold text-foreground mb-1 md:mb-2">有什么我可以帮忙的？</h2>
-      <p className="text-muted-foreground text-xs md:text-sm mb-8 md:mb-10 px-4 text-center">基于通义千问大模型，随时为你提供帮助</p>
+      <p className="text-muted-foreground text-xs md:text-sm mb-8 md:mb-10 px-4 text-center">基于开源大模型，随时为你提供帮助</p>
 
       {/* Suggestions */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-xl">

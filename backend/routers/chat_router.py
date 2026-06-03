@@ -5,11 +5,12 @@ from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
+from sqlalchemy import func as sa_func
 from database import get_db, SessionLocal
 from models import User, ChatSession, ChatRecord, ApiLog, ChatFile, ModelConfig
 from schemas import (
     ChatRequest, ChatResponse, RecordInfo, SessionInfo,
-    SessionDetail, FileInfo,
+    SessionDetail, FileInfo, TokenLogInfo, TokenLogPage,
 )
 from auth import get_current_user
 from config import DASHSCOPE_API_KEY, DEFAULT_MODEL
@@ -37,6 +38,11 @@ def _needs_multimodal(model_name: str) -> bool:
 
 def generate_session_id() -> str:
     return uuid.uuid4().hex[:16]
+
+
+def _check_token_quota(user: User) -> bool:
+    """检查用户 Token 额度是否已用完。返回 True 表示额度充足可继续使用。"""
+    return user.remaining_tokens == -1 or user.remaining_tokens > 0
 
 
 def _build_messages(
@@ -290,6 +296,10 @@ def stream_message(
         db.commit()
         db.refresh(session)
 
+    # 检查 Token 配额
+    if not _check_token_quota(current_user):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Token 配额已用完，请联系管理员")
+
     # 2. 获取启用的模型配置
     model_name, api_key = _get_active_model(db)
 
@@ -383,6 +393,16 @@ def stream_message(
             save_db.query(ChatSession).filter(
                 ChatSession.session_id == session.session_id
             ).update({"update_time": datetime.utcnow()})
+
+            # 扣减 Token 额度
+            tokens_used = usage_info["prompt_tokens"] + usage_info["completion_tokens"]
+            if tokens_used > 0 and current_user.remaining_tokens != -1:
+                save_db.query(User).filter(User.id == current_user.id).update(
+                    {"remaining_tokens": User.remaining_tokens - tokens_used},
+                    synchronize_session=False,
+                )
+                current_user.remaining_tokens -= tokens_used
+
             save_db.commit()
 
             record_info = {
@@ -443,6 +463,10 @@ def send_message(
         db.add(session)
         db.commit()
         db.refresh(session)
+
+    # 检查 Token 配额
+    if not _check_token_quota(current_user):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Token 配额已用完，请联系管理员")
 
     # 2. 获取启用的模型配置
     model_name, api_key = _get_active_model(db)
@@ -509,6 +533,12 @@ def send_message(
     )
     db.add(api_log)
     db.commit()
+
+    # 扣减 Token 额度
+    tokens_used = result.get("prompt_tokens", 0) + result.get("completion_tokens", 0)
+    if tokens_used > 0 and current_user.remaining_tokens != -1:
+        current_user.remaining_tokens -= tokens_used
+        db.commit()
 
     # 7. 更新会话的 update_time
     session.update_time = datetime.utcnow()
@@ -633,3 +663,42 @@ def get_session(
             for r in records
         ],
     )
+
+
+# ---- Token 消耗记录 ----
+@router.get("/token-logs", response_model=TokenLogPage)
+def get_token_logs(
+    page: int = 1,
+    page_size: int = 20,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    total = (
+        db.query(sa_func.count(ApiLog.id))
+        .filter(ApiLog.user_id == current_user.id)
+        .scalar()
+    )
+    logs = (
+        db.query(ApiLog)
+        .filter(ApiLog.user_id == current_user.id)
+        .order_by(ApiLog.request_time.desc())
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+        .all()
+    )
+    import math
+    return {
+        "total": total,
+        "page": page,
+        "page_size": page_size,
+        "total_pages": max(1, math.ceil(total / page_size)),
+        "items": [TokenLogInfo(
+            id=log.id,
+            session_id=log.session_id,
+            model=log.model or "",
+            prompt_tokens=log.prompt_tokens or 0,
+            completion_tokens=log.completion_tokens or 0,
+            status=log.status or "success",
+            request_time=log.request_time,
+        ) for log in logs],
+    }

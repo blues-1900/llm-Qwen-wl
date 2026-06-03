@@ -19,3 +19,7 @@ export function formatDate(dateStr: string): string {
   if (days < 7) return `${days} 天前`
   return date.toLocaleDateString('zh-CN')
 }
+
+export function formatNumber(n: number): string {
+  return n.toLocaleString('zh-CN')
+}
